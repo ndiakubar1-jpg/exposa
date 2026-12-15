@@ -25,12 +25,14 @@ location = /studio {
     add_header Strict-Transport-Security "max-age=31536000" always;
     add_header X-Content-Type-Options nosniff always;
     add_header Referrer-Policy strict-origin-when-cross-origin always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()" always;
     add_header Content-Security-Policy $exposa_csp always;
     add_header X-Robots-Tag "noindex, nofollow" always;
     add_header Cache-Control "no-store" always;
     try_files /studio/index.html =404;
 }
 location = /manifest.webmanifest { types { } default_type application/manifest+json; add_header Cache-Control "no-cache"; add_header X-Content-Type-Options nosniff always; try_files $uri =404; }
+location = /sitemap.xml { default_type application/xml; add_header Cache-Control "no-cache"; try_files $uri =404; }
 location = /sw.js { add_header Cache-Control "no-cache"; add_header X-Content-Type-Options nosniff always; try_files $uri =404; }
 location = /favicon.ico { alias /var/www/__DOMAIN__/site/assets/favicon-64.png; default_type image/png; expires 7d; }
 location /vendor/ { expires 7d; add_header Cache-Control "public"; add_header X-Content-Type-Options nosniff always; }
@@ -41,6 +43,7 @@ location = / {
     add_header Strict-Transport-Security "max-age=31536000" always;
     add_header X-Content-Type-Options nosniff always;
     add_header Referrer-Policy strict-origin-when-cross-origin always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()" always;
     add_header Content-Security-Policy $exposa_csp always;
     try_files /index.html =404;
 }
@@ -49,6 +52,7 @@ location / {
     add_header Strict-Transport-Security "max-age=31536000" always;
     add_header X-Content-Type-Options nosniff always;
     add_header Referrer-Policy strict-origin-when-cross-origin always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()" always;
     add_header Content-Security-Policy $exposa_csp always;
     try_files $uri $uri/ =404;
 }

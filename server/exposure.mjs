@@ -7,7 +7,7 @@ import { CONFIG } from './config.mjs'
 import { prices } from './prices.mjs'
 
 const CHAINS = [
-  { key: 'robinhood', id: 4663, name: 'Robinhood Chain', rpc: CONFIG.rpcUrls[0], explorer: 'https://explorer.mainnet.chain.robinhood.com/address/', stables: [['USDG', '0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168', 6]] },
+  { key: 'robinhood', id: 4663, name: 'Robinhood Chain', rpc: CONFIG.rpcUrls[0], explorer: 'https://robinhoodchain.blockscout.com/address/', stables: [['USDG', '0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168', 6]] },
   { key: 'ethereum', id: 1, name: 'Ethereum', rpc: process.env.RPC_ETH || 'https://ethereum-rpc.publicnode.com', explorer: 'https://etherscan.io/address/', stables: [['USDC', '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48', 6], ['USDT', '0xdAC17F958D2ee523a2206206994597C13D831ec7', 6]] },
   { key: 'base', id: 8453, name: 'Base', rpc: process.env.RPC_BASE || 'https://base-rpc.publicnode.com', explorer: 'https://basescan.org/address/', stables: [['USDC', '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', 6]] },
   { key: 'arbitrum', id: 42161, name: 'Arbitrum', rpc: process.env.RPC_ARB || 'https://arbitrum-one-rpc.publicnode.com', explorer: 'https://arbiscan.io/address/', stables: [['USDC', '0xaf88d065e77c8cC2239327C5EDb3A432268e5831', 6]] },

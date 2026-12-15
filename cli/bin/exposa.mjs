@@ -53,7 +53,7 @@ async function feed() {
   const f = await get('/api/feed')
   if (json) return console.log(JSON.stringify(f, null, 2))
   console.log(`\n  ${bold('Keys going public on Robinhood Chain')}  ${dim(`${f.revealed24h.toLocaleString('en-US')} first signatures · ${f.txs24h.toLocaleString('en-US')} txs in 24 h`)}\n`)
-  for (const r of f.recent) console.log('  ' + dim(ago(r.t).padEnd(9)) + r.who.padEnd(16) + dim('https://explorer.mainnet.chain.robinhood.com/tx/' + r.tx))
+  for (const r of f.recent) console.log('  ' + dim(ago(r.t).padEnd(9)) + r.who.padEnd(16) + dim('https://robinhoodchain.blockscout.com/tx/' + r.tx))
   console.log()
 }
 

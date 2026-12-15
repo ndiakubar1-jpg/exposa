@@ -5,7 +5,7 @@
   const fmt = (n, d = 0) => Number(n).toLocaleString('en-US', { maximumFractionDigits: d })
   const usd = (n) => '$' + fmt(n, n >= 100 ? 0 : 2)
   const ago = (t) => { const s = Math.max(1, Math.round((Date.now() - t) / 1000)); return s < 60 ? s + 's ago' : s < 3600 ? Math.round(s / 60) + 'm ago' : Math.round(s / 3600) + 'h ago' }
-  const EXP = 'https://explorer.mainnet.chain.robinhood.com'
+  const EXP = 'https://robinhoodchain.blockscout.com'
   const toast = (m) => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2400) }
   const api = async (p, o) => { const r = await fetch(p, o); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Something went wrong. Try again.'); return j }
 

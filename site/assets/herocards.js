@@ -60,7 +60,7 @@
       const top = f.recent.slice(0, 4)
       if (row.dataset.sig === top.map((r) => r.tx).join()) { row.querySelectorAll('small').forEach((s, i) => (s.textContent = ago(top[i].t))); return }
       row.dataset.sig = top.map((r) => r.tx).join()
-      row.innerHTML = top.map((r, i) => `<a class="cwt" href="https://explorer.mainnet.chain.robinhood.com/tx/${esc(r.tx)}" target="_blank" rel="noopener" title="First signature: public key revealed"><canvas data-s="${SC[i]}" aria-hidden="true"></canvas><i class="cs"></i><small>${ago(r.t)}</small><b>${esc(r.who)}</b><span class="cb"><i style="--w:${Math.max(12, 100 - Math.min(90, (Date.now() - r.t) / 6000))}%"></i></span></a>`).join('')
+      row.innerHTML = top.map((r, i) => `<a class="cwt" href="https://robinhoodchain.blockscout.com/tx/${esc(r.tx)}" target="_blank" rel="noopener" title="First signature: public key revealed"><canvas data-s="${SC[i]}" aria-hidden="true"></canvas><i class="cs"></i><small>${ago(r.t)}</small><b>${esc(r.who)}</b><span class="cb"><i style="--w:${Math.max(12, 100 - Math.min(90, (Date.now() - r.t) / 6000))}%"></i></span></a>`).join('')
       window.__paintPanels?.()
     } catch {}
   }

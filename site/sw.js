@@ -1,5 +1,5 @@
 // EXPOSA app shell: works offline for the page itself; scans and the live feed always come from the network.
-const CACHE = 'exposa-v23'
+const CACHE = 'exposa-v24'
 const SHELL = ['/', '/manifest.webmanifest', '/assets/app.js?v=7', '/assets/anim.js?v=7', '/assets/dither.js?v=8', '/assets/herocards.js?v=5', '/assets/heroeye.js?v=8', '/assets/buy.js?v=5', '/assets/install.js?v=2', '/assets/qr.json', '/assets/app-192.png', '/assets/favicon-64.png']
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())) })
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())) })
