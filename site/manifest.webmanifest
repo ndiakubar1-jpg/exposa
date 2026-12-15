@@ -1,0 +1,22 @@
+{
+  "name": "EXPOSA · quantum exposure scanner",
+  "short_name": "EXPOSA",
+  "description": "Scan any EVM or Bitcoin wallet: is its public key already on chain? Read-only, nothing to connect.",
+  "id": "/?app=1",
+  "start_url": "/?app=1",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone"],
+  "background_color": "#ffffff",
+  "theme_color": "#5bc236",
+  "categories": ["finance", "security", "utilities"],
+  "icons": [
+    { "src": "/assets/app-192.png?v=5", "sizes": "192x192", "type": "image/png" },
+    { "src": "/assets/app-512.png?v=5", "sizes": "512x512", "type": "image/png" },
+    { "src": "/assets/app-maskable.png?v=5", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Scan a wallet", "url": "/?app=1#scan", "icons": [{ "src": "/assets/app-192.png", "sizes": "192x192" }] },
+    { "name": "Live feed", "url": "/?app=1#live", "icons": [{ "src": "/assets/app-192.png", "sizes": "192x192" }] }
+  ]
+}

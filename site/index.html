@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EXPOSA · Is your wallet exposed to a quantum computer?</title>
+<meta name="description" content="EXPOSA scans any EVM or Bitcoin wallet for quantum exposure: if it ever signed, its public key is on chain and Shor's algorithm could one day derive the private key. Free, read-only, nothing to connect. Live on Robinhood Chain.">
+<link rel="canonical" href="https://exposa.xyz/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="EXPOSA">
+<meta property="og:title" content="Your key is public. Q-Day isn't. Yet.">
+<meta property="og:description" content="Free quantum exposure scan for any EVM or Bitcoin wallet. Read-only, nothing to connect.">
+<meta property="og:image" content="https://exposa.xyz/assets/og.png?v=5"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://exposa.xyz/assets/og.png?v=5">
+<meta name="theme-color" content="#070906">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="EXPOSA"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="/assets/favicon-64.png?v=5"><link rel="icon" sizes="32x32" href="/assets/favicon-32.png?v=5"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=5">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Mono:wght@300;400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#5bc236;--rust:#e3f2da;--pale:#2f7d16;--panel:#f1f6ed;--panel2:#e7efe1;--ink:#ffffff;--deep:#ffffff;--card:#f6f9f4;--line:rgba(11,20,9,.12);--mute:rgba(11,20,9,.6);--cream:#0b1409;--warn:#3f9a1f;--mint:#1f7fae;
+--mono:"DM Mono",ui-monospace,Menlo,monospace;--sans:"Inter",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;--ease:cubic-bezier(.2,.8,.2,1);--w:min(1240px,calc(100vw - 48px))}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--deep);scroll-behavior:smooth}
+body{background:var(--deep);color:#0b1409;font:15px/1.55 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}button,input{font:inherit;color:inherit}button{background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--warn);outline-offset:2px}
+.wrap{width:var(--w);margin:0 auto;position:relative}
+.rails{position:relative}.rails::before,.rails::after{content:"";position:absolute;top:0;bottom:0;width:1px;background:var(--line);pointer-events:none;z-index:1}
+.rails::before{left:calc((100vw - var(--w))/2 - 1px)}.rails::after{right:calc((100vw - var(--w))/2 - 1px)}
+.mono{font-family:var(--mono)}
+code{font:500 12px var(--mono);background:rgba(11,20,9,.1);padding:2px 6px;color:var(--cream)}
+.btn{display:inline-grid;place-items:center;height:44px;padding:0 22px;font:400 13px var(--mono);letter-spacing:.02em;transition:background .3s var(--ease),color .3s var(--ease),transform .2s var(--ease)}
+.btn:active{transform:scale(.98)}.btn[disabled]{opacity:.5;cursor:default}
+.btn.l{background:var(--cream);color:var(--ink)}.btn.l:hover{background:#fff}
+.btn.d{background:var(--ink);color:var(--cream)}.btn.d:hover{background:#000}
+.btn.o{border:1px solid var(--line);color:inherit}.btn.o:hover{background:rgba(11,20,9,.08)}
+.btn.s{height:30px;padding:0 12px;font-size:11px}
+h1,h2{font-family:var(--mono);font-weight:400;letter-spacing:-.03em;line-height:1.04}
+h2{font-size:clamp(34px,4.6vw,58px)}
+.lbl{font:400 11px var(--mono);color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.big{font:400 40px var(--mono);letter-spacing:-.02em}
+.note{margin-top:16px;font:400 12px var(--mono);color:var(--mute)}
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .8s var(--ease),transform .8s var(--ease)}.reveal.in{opacity:1;transform:none}
+
+/* hero */
+.hero{position:relative;min-height:max(640px,100svh);background:var(--blue);overflow:hidden;color:var(--ink);--line:rgba(18,13,10,.22)}
+.hero.rails::before,.hero.rails::after,.outro.rails::before,.outro.rails::after{background:rgba(18,13,10,.22)}
+.hero canvas,.outro canvas{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
+.nav{position:relative;z-index:4;height:64px;display:flex;align-items:center;gap:18px;border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font:600 20px var(--sans);letter-spacing:-.01em}.logo img{width:30px;height:30px;display:block}
+.ca{display:flex;align-items:center;gap:8px;border:1px solid rgba(18,13,10,.5);padding:5px 5px 5px 12px;font:400 12px var(--mono);margin-left:24px}
+.ca b{font-weight:500}.ca .cp{opacity:.8;padding:0 4px}.ca .buy{background:var(--ink);color:var(--cream);padding:4px 14px;font:500 12px var(--sans)}
+.links{display:flex;gap:26px;margin-left:auto;font-size:14px;color:rgba(18,13,10,.8)}.links a:hover{color:var(--ink)}
+.nav .btn{height:34px;padding:0 18px;font-size:12px}
+.bar{position:relative;z-index:4;height:54px;display:flex;align-items:center;border-bottom:1px solid var(--line);font-size:13px;color:rgba(18,13,10,.85);overflow:hidden}
+.bar .new{display:flex;align-items:center;gap:12px;padding-right:20px;border-right:1px solid var(--line);height:100%;white-space:nowrap}
+.bar .new i{font:600 11px var(--sans);font-style:normal;background:var(--ink);color:var(--cream);border-radius:99px;padding:3px 11px}
+.tick{flex:1;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.tick div{display:flex;gap:56px;white-space:nowrap;animation:tk 38s linear infinite;width:max-content;padding-left:56px;font:500 15px var(--mono)}
+.tick span:nth-child(3n+2){font-family:var(--sans);font-weight:600}.tick span:nth-child(3n){opacity:.6}
+@keyframes tk{to{transform:translateX(-50%)}}
+.hcopy{position:relative;z-index:3;padding:clamp(70px,13vh,150px) 0 40px}
+.hero h1{font-size:clamp(46px,7.6vw,104px);max-width:13ch}
+.hero .sub{max-width:520px;margin:26px 0 30px;font-size:17px;color:rgba(18,13,10,.86)}
+.ctas{display:flex;gap:12px;flex-wrap:wrap}
+.lbar{display:none}.lbar.on{display:flex;position:relative;z-index:4;justify-content:center;gap:14px;align-items:center;background:var(--ink);color:var(--cream);font:400 13px var(--mono);padding:10px 16px;text-align:center}.lbar b{color:var(--warn);font-weight:500}
+
+/* sections (all dark, like Vantyx) */
+.sec{padding:clamp(80px,10vw,130px) 0;border-top:1px solid var(--line)}
+.head{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:end;margin-bottom:48px}
+.head p,.lead{color:var(--mute);max-width:540px;font-size:15px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+.split.top{align-items:start}
+
+/* dithered visual cards */
+.dp{position:relative;overflow:hidden;background:var(--rust)}
+.dp>canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.dp>.ui{position:relative;z-index:2}
+.ui{background:var(--cream);color:var(--ink);font:400 12px var(--sans);box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.ui .bar2{display:flex;align-items:center;gap:6px;padding:8px 12px;border-bottom:1px solid rgba(18,13,10,.12);font:400 11px var(--mono);color:rgba(18,13,10,.6)}
+.ui .bar2 i{width:8px;height:8px;border-radius:50%;background:rgba(18,13,10,.2);display:inline-block}.ui .bar2 i:first-child{background:var(--blue)}
+.ui .in{padding:14px 16px}.ui .row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid rgba(18,13,10,.08);font:400 12px var(--mono)}.ui .row:last-child{border-bottom:0}
+.ui .y{color:#2f7d16;font-weight:500}.ui .n{color:#1f7fae;font-weight:500}.ui .m{color:rgba(18,13,10,.55)}
+.ui .chip{display:inline-block;border:1px solid currentColor;font:500 10px var(--mono);padding:2px 8px;letter-spacing:.05em}
+.ui .fake{border:1px solid rgba(18,13,10,.2);padding:10px 12px;font:400 12px var(--mono);display:flex;justify-content:space-between;align-items:center;margin:8px 0}
+.ui .go{background:var(--ink);color:var(--cream);padding:4px 10px;font:400 11px var(--mono)}
+.ui .bigv{font:400 34px var(--mono);letter-spacing:-.03em;line-height:1.1}
+.c3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.vcard{background:var(--panel);display:flex;flex-direction:column}
+.vcard .dp{height:300px;display:grid;place-items:center;padding:26px}
+.vcard .dp .ui{width:100%;max-width:300px}
+.vcard .txt{padding:22px 24px 26px}.vcard h3{font:500 15px var(--sans);margin-bottom:8px}.vcard p{color:var(--mute);font-size:13.5px}
+.vcard ol{margin-top:12px;padding-left:20px;font-size:13.5px;color:rgba(11,20,9,.88)}.vcard ol li{margin:6px 0}
+
+/* scan */
+.scanbox{display:flex;border:1px solid rgba(11,20,9,.3);background:rgba(11,20,9,.03)}.scanbox:focus-within{border-color:var(--warn)}
+.scanbox input{flex:1;min-width:0;background:none;border:0;outline:0;padding:0 20px;height:64px;font:400 16px var(--mono);color:inherit}
+.scanbox input::placeholder{color:rgba(11,20,9,.4)}
+.scanbox .btn{height:auto;padding:0 30px;font-size:14px}
+.hint{margin-top:12px;font:400 12px var(--mono);color:var(--mute)}.hint button{text-decoration:underline;color:var(--cream);font:inherit}
+.err{margin-top:16px;color:#ffb3a8;font:400 13px var(--mono)}
+.result{margin:28px 0 0;display:none;border:1px solid var(--line);background:var(--card)}
+.result.on{display:block;animation:rise .5s var(--ease)}@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.rtop{display:grid;grid-template-columns:1.3fr 1fr;border-bottom:1px solid var(--line)}.rtop>div{padding:30px}.rtop>div+div{border-left:1px solid var(--line)}
+.verdict{font:400 clamp(36px,5vw,62px) var(--mono);letter-spacing:-.03em;line-height:1}
+.verdict.exposed{color:var(--warn)}.verdict.hidden{color:var(--mint)}.verdict.contract,.verdict.exposed-empty{color:var(--pale)}.verdict.unknown{color:var(--mute)}
+.why{margin-top:14px;color:rgba(11,20,9,.85);font-size:16px}
+.pill{display:inline-block;font:500 11px var(--mono);letter-spacing:.06em;padding:4px 10px;border:1px solid currentColor;margin-bottom:16px}
+.pill.exposed{color:var(--warn)}.pill.hidden{color:var(--mint)}.pill.contract,.pill.exposed-empty{color:var(--pale)}.pill.unknown{color:var(--mute)}
+.notes{padding:20px 30px;border-bottom:1px solid var(--line);color:var(--mute);font-size:14px}.notes p+p{margin-top:8px}
+.chains{width:100%;border-collapse:collapse;font:400 13px var(--mono)}
+.chains th,.chains td{text-align:left;padding:14px 30px;border-bottom:1px solid var(--line)}.chains th{color:var(--mute);font-weight:400;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.chains td.r,.chains th.r{text-align:right}.chains a{text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(11,20,9,.3)}
+.st-y{color:var(--warn)}.st-n{color:var(--mint)}
+.ract{display:grid;grid-template-columns:1.3fr 1fr}.ract>div{padding:30px}.ract>div+div{border-left:1px solid var(--line)}
+.ract ol{padding-left:18px;color:rgba(11,20,9,.88)}.ract li{margin:6px 0}.ract .btns{display:flex;flex-direction:column;gap:10px}
+.scanwrap{margin-bottom:56px}
+
+/* tabs */
+.tabs{display:flex;background:var(--blue);padding:4px;gap:4px;max-width:520px;margin-bottom:36px}
+.tabs button{flex:1;height:32px;font:400 12px var(--mono);color:var(--ink)}.tabs button.on{background:var(--cream)}
+.tab[hidden]{display:none}
+.feats{display:grid;grid-template-columns:1fr 1fr;gap:26px 30px;margin-top:34px}
+.feats div{font-size:13px;color:var(--mute)}.feats b{display:block;color:var(--cream);font:500 14px var(--sans);margin:8px 0 2px}
+.feats svg{width:16px;height:16px;stroke:var(--warn);fill:none;stroke-width:1.6}
+.feats .v{font:400 30px var(--mono);color:var(--cream);letter-spacing:-.02em;display:block;margin:6px 0 2px}
+.tabvis{min-height:520px;display:grid;place-items:center;padding:40px}
+.tabvis .ui{width:100%;max-width:420px}
+.feedui .row{font-size:11.5px}.feedui .row a{color:#2f7d16;text-decoration:underline}
+.feedui .row.new{animation:flash 1.6s var(--ease)}@keyframes flash{from{background:rgba(91,194,54,.25)}}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--blue);margin-right:6px;animation:pulse 1.6s infinite}@keyframes pulse{50%{opacity:.25}}
+
+/* anywhere */
+.plat{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.plat>div{border:1px solid var(--line);padding:22px;min-height:200px;display:flex;flex-direction:column;gap:8px}
+.plat svg{width:18px;height:18px;stroke:var(--cream);fill:none;stroke-width:1.6}
+.plat h3{font:500 15px var(--sans)}.plat p{color:var(--mute);font-size:13px}
+.plat .foot{margin-top:auto;padding-top:10px;font:400 11px var(--mono);color:var(--mute)}.plat .foot b{color:var(--warn);font-weight:500}
+.plat .acts{display:flex;gap:6px;flex-wrap:wrap}
+.cardimg{width:100%;max-width:480px;display:block;border:1px solid var(--line);margin-top:28px;aspect-ratio:1200/630;background:var(--panel);height:auto}
+.small{font:400 11px var(--mono);color:var(--mute);margin-top:10px}
+
+/* why */
+.blist{list-style:none;margin-top:28px}.blist li{position:relative;padding-left:20px;margin:14px 0;font-size:13.5px;color:var(--mute)}
+.blist li::before{content:"";position:absolute;left:0;top:7px;width:7px;height:7px;background:var(--blue)}.blist b{color:var(--cream);font-weight:600}
+.aside{border-left:2px solid var(--blue);padding-left:14px;margin-top:22px;font-size:12.5px;color:var(--mute)}
+.whyvis{min-height:420px;display:grid;place-items:center;padding:40px}
+.whyvis .ui{width:100%;max-width:360px}
+
+/* check it */
+.chk{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:26px 0}
+.chk>div{background:var(--panel2);padding:22px}.chk .n{font:400 11px var(--mono);color:var(--warn)}.chk h3{font:500 16px var(--mono);margin:6px 0 8px}.chk p{font-size:13px;color:var(--mute)}
+.prose p{color:var(--mute);font-size:14px;margin-top:18px;max-width:620px}.prose a{color:var(--cream);text-decoration:underline;text-underline-offset:3px}
+.sticky{position:sticky;top:30px}
+
+/* token */
+.olist{list-style:none;margin:26px 0}.olist li{display:grid;grid-template-columns:34px 1fr;margin:14px 0;font-size:13.5px;color:var(--mute)}.olist li span{font:400 11px var(--mono);color:var(--warn);padding-top:2px}.olist b{color:var(--cream)}
+.steps4{display:grid;grid-template-columns:repeat(4,1fr);background:var(--panel2);margin-top:16px}
+.steps4>div{padding:18px;border-left:1px solid var(--line);font-size:12px;color:var(--mute)}.steps4>div:first-child{border-left:0}
+.steps4 span{font:400 11px var(--mono);color:var(--warn)}.steps4 b{display:block;color:var(--cream);font:500 13px var(--mono);margin:4px 0}
+.cabox{display:flex;align-items:center;gap:10px;border:1px solid rgba(18,13,10,.2);padding:10px 12px;font:400 12px var(--mono);margin:10px 0;word-break:break-all}
+
+/* free */
+.price{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line)}
+.price>div{padding:30px;display:flex;flex-direction:column}.price>div+div{border-left:1px solid var(--line)}
+.price .hot{background:var(--blue);color:var(--ink)}
+.price h3{font:500 15px var(--sans);margin-bottom:14px}.price .amt{font:400 48px var(--mono);letter-spacing:-.03em;line-height:1}.price .amt small{font-size:12px;letter-spacing:0;opacity:.7}
+.price .desc{font-size:13px;margin:10px 0 22px;color:var(--mute)}.price .hot .desc{color:rgba(18,13,10,.75)}
+.price ul{list-style:none;margin-bottom:28px;flex:1}.price li{font-size:13px;margin:9px 0;padding-left:16px;position:relative}.price li::before{content:"–";position:absolute;left:0;opacity:.6}
+.price .btn{align-self:flex-start}
+.tgl{display:flex;background:var(--blue);padding:4px;gap:4px}.tgl span{padding:6px 14px;font:400 11px var(--mono);color:var(--ink)}.tgl span:first-child{background:var(--cream)}
+.tokstats{margin-top:12px;border-top:1px solid rgba(18,13,10,.2)}
+
+/* outro */
+.outro{position:relative;background:var(--blue);min-height:520px;overflow:hidden;display:flex;align-items:flex-end;color:var(--ink)}
+.outro .wrap{z-index:2;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;padding:40px 0;flex-wrap:wrap}
+.outro p{max-width:420px;font:500 16px var(--sans);background:var(--blue);padding:6px 0}
+footer{border-top:1px solid var(--line);padding:26px 0;font:400 12px var(--mono);color:var(--mute)}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}footer a:hover{color:var(--warn)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;background:var(--warn);color:var(--ink);font:400 13px var(--mono);padding:12px 18px;z-index:50;transition:.3s var(--ease);pointer-events:none}.toast.on{opacity:1;transform:translate(-50%,0)}
+
+
+/* ================= cinematic hero (dark, orange glow, fanned 3D cards) ================= */
+.hero{background:#ffffff;color:var(--cream);--line:rgba(11,20,9,.1);min-height:max(760px,100svh);display:flex;flex-direction:column}
+.hero.rails::before,.hero.rails::after{background:rgba(11,20,9,.07)}
+.hero>.wrap{flex:1;display:flex;flex-direction:column}
+.hglow{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(60% 70% at 72% 40%,rgba(91,194,54,.22),transparent 60%),radial-gradient(50% 40% at 12% 105%,rgba(122,217,79,.16),transparent 70%),linear-gradient(90deg,rgba(255,255,255,.92) 0%,rgba(255,255,255,.55) 38%,rgba(255,255,255,0) 60%),linear-gradient(0deg,rgba(255,255,255,.95) 0%,rgba(255,255,255,0) 35%);animation:glow 7s ease-in-out infinite alternate}
+@keyframes glow{to{filter:brightness(1.25) saturate(1.1)}}
+.hero .nav{border-bottom:1px solid var(--line)}
+.hero .logo{color:var(--cream)}
+.hero .links{color:rgba(11,20,9,.72)}.hero .links a:hover{color:var(--cream)}
+.hero .ca{border-color:rgba(11,20,9,.35);color:var(--cream)}.hero .ca .buy{background:var(--blue);color:var(--ink)}
+.btn.p{background:var(--blue);color:var(--ink);font-weight:500}.btn.p:hover{background:#7ad94f;box-shadow:0 10px 30px -8px rgba(91,194,54,.7)}
+.btn.g{border:1px solid rgba(11,20,9,.35);color:var(--cream)}.btn.g:hover{background:rgba(11,20,9,.08)}
+.btn.big{height:54px;padding:0 26px;font:500 14px var(--mono);letter-spacing:.06em;text-transform:uppercase;gap:10px;display:inline-flex;align-items:center}
+.btn.big svg{width:16px;height:16px;fill:currentColor;stroke:currentColor;stroke-width:1.5}
+.btn.g.big svg{fill:none}
+.hgrid{position:relative;z-index:3;flex:1;display:grid;grid-template-columns:1.05fr 1fr;gap:30px;align-items:center;padding:30px 0 22px}
+.hero .hcopy{padding:0;position:relative;z-index:3}
+.badges{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:26px}
+.bdg{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(11,20,9,.18);background:rgba(18,13,10,.55);backdrop-filter:blur(6px);padding:6px 12px;font:400 12px var(--mono);color:rgba(11,20,9,.85)}
+.bdg b{color:var(--cream);font-weight:500}.bdg.live b{color:var(--warn)}
+.bdg:not(.live) b{background:var(--blue);color:var(--ink);padding:1px 6px;font-size:10px;letter-spacing:.06em}
+.bdg.live i{width:8px;height:8px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 0 rgba(91,194,54,.7);animation:ping 1.6s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 10px rgba(91,194,54,0)}100%{box-shadow:0 0 0 0 rgba(91,194,54,0)}}
+.hero h1{font:400 clamp(48px,5.3vw,84px)/.92 "Anton",Impact,sans-serif;letter-spacing:.005em;text-transform:uppercase;max-width:none}
+.hero h1 .l1,.hero h1 .l2{display:block}
+.hero h1 .l2{color:var(--blue);position:relative;background:linear-gradient(100deg,#5bc236 0%,#5bc236 40%,#d4f2c2 50%,#5bc236 60%,#5bc236 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:sweep 5s ease-in-out 1.6s infinite}
+.hero h1 .l2 .w{-webkit-text-fill-color:transparent}
+@keyframes sweep{0%{background-position:100% 0}45%,100%{background-position:0 0}}
+.hbar{display:block;width:90px;height:4px;background:var(--blue);margin:20px 0 18px;transform-origin:left;transition:transform 1s var(--ease) .7s}
+.hero.intro .hbar{transform:scaleX(0)}
+.hero .sub{color:rgba(11,20,9,.78);margin:0 0 26px;max-width:500px;font-size:16px}
+.hero .ctas{gap:14px}
+/* stage + fanned cards */
+.stage{position:relative;height:clamp(420px,40vw,520px);perspective:1400px;transform-style:preserve-3d}
+.pcard{--x:0px;--ry:0deg;--rz:0deg;--s:1;--z:0px;position:absolute;left:50%;top:50%;width:clamp(210px,18.5vw,280px);aspect-ratio:5/7.2;margin:0;transform:translate(-50%,-50%) translateX(var(--x)) translateZ(var(--z)) rotateY(var(--ry)) rotateZ(var(--rz)) scale(var(--s));transition:transform 1.1s cubic-bezier(.2,.9,.2,1),opacity .9s var(--ease),filter .9s var(--ease);cursor:pointer;transform-style:preserve-3d}
+.pcard .pin{position:absolute;inset:0;overflow:hidden;border-radius:16px;border:1px solid rgba(11,20,9,.16);background:#10170e;box-shadow:0 40px 80px -30px rgba(0,0,0,.9),0 0 0 1px rgba(0,0,0,.4);animation:float 6s ease-in-out infinite;transform:rotateX(var(--tx,0deg)) rotateY(var(--ty,0deg));transition:transform .2s linear}
+.pcard:nth-child(2) .pin{animation-delay:-2s}.pcard:nth-child(3) .pin{animation-delay:-4s}
+@keyframes float{50%{translate:0 -12px}}
+.pcard canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.pshade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.15) 0%,rgba(255,255,255,0) 35%,rgba(255,255,255,.88) 72%,#ffffff 100%)}
+.pcard .pin::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(11,20,9,.18) 48%,transparent 62%);background-size:250% 100%;background-position:150% 0;transition:background-position 1s var(--ease);pointer-events:none}
+.pcard.c .pin::after{animation:sheen 4.5s ease-in-out infinite}
+@keyframes sheen{0%,40%{background-position:150% 0}70%,100%{background-position:-60% 0}}
+.ptag{position:absolute;left:12px;top:12px;font:500 10px var(--mono);letter-spacing:.06em;padding:4px 8px;background:var(--cream);color:var(--ink)}
+.ptag.hot{background:var(--blue)}.ptag.cool{background:var(--mint)}
+.pchip{position:absolute;right:12px;top:12px;font:500 10px var(--mono);padding:3px 7px;border:1px solid rgba(11,20,9,.45);color:var(--cream);background:rgba(255,255,255,.5)}
+.pplay{position:absolute;left:50%;top:40%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;border:2px solid var(--cream);background:rgba(255,255,255,.35);backdrop-filter:blur(4px);display:grid;place-items:center;opacity:0;transform:scale(.7);transition:.5s var(--ease)}
+.pplay svg{width:20px;height:20px;fill:var(--cream);margin-left:3px}
+.pcard.c .pplay{opacity:1;transform:none}.pcard.c .pplay::before{content:"";position:absolute;inset:-8px;border-radius:50%;border:1px solid rgba(11,20,9,.4);animation:ring 2.2s infinite}
+@keyframes ring{from{transform:scale(.85);opacity:1}to{transform:scale(1.35);opacity:0}}
+.pbot{position:absolute;left:14px;right:14px;bottom:14px;display:flex;flex-direction:column;gap:3px}
+.pname{font:400 clamp(20px,1.9vw,28px)/1 "Anton",Impact,sans-serif;text-transform:uppercase;letter-spacing:.01em;color:var(--cream)}
+.pmeta{font:400 10px var(--mono);color:rgba(11,20,9,.6)}
+.pval{font:400 22px var(--mono);letter-spacing:-.02em;color:var(--warn);margin-top:4px}
+.pbar{height:4px;background:rgba(11,20,9,.15);border-radius:2px;overflow:hidden;margin-top:6px}.pbar i{display:block;height:100%;width:var(--w,0%);background:var(--blue);transition:width 1.6s cubic-bezier(.2,.8,.2,1)}
+.ppct{align-self:flex-end;font:500 10px var(--mono);letter-spacing:.08em;color:var(--warn)}
+.pcard[data-status=hidden] .pval,.pcard[data-status=hidden] .ppct{color:var(--mint)}.pcard[data-status=hidden] .pbar i{background:var(--mint)}
+/* positions (the carousel rotates them) */
+.pcard.l{--x:calc(clamp(210px,18.5vw,280px)*-.72);--ry:22deg;--rz:-6deg;--s:.84;--z:-120px;filter:brightness(.62) saturate(.8);z-index:1}
+.pcard.c{--x:0px;--ry:-6deg;--rz:0deg;--s:1.06;--z:40px;z-index:3}
+.pcard.r{--x:calc(clamp(210px,18.5vw,280px)*.72);--ry:-24deg;--rz:6deg;--s:.84;--z:-120px;filter:brightness(.62) saturate(.8);z-index:1}
+.hero.intro .pcard{--x:60vw;--ry:-60deg;--rz:12deg;opacity:0}
+.pcard:nth-child(1){transition-delay:.35s}.pcard:nth-child(2){transition-delay:.5s}.pcard:nth-child(3){transition-delay:.65s}
+.pcard.ready{transition-delay:0s!important}
+/* side dots */
+.hdots{position:absolute;left:calc((100vw - var(--w))/-2 + 18px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:12px;z-index:4}
+.hdots i{width:2px;height:18px;background:rgba(11,20,9,.25);transition:.5s var(--ease)}.hdots i.on{background:var(--blue);height:34px}
+/* bottom row */
+.hbottom{position:relative;z-index:3;display:grid;grid-template-columns:1fr 1.15fr;gap:26px;align-items:end;padding:0 0 30px}
+.cwh{display:inline-flex;gap:8px;font:500 13px var(--sans);color:var(--cream);margin-bottom:12px}.cwh span{color:var(--blue);transition:transform .3s}.cwh:hover span{transform:translateX(4px)}
+.cwrow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.cwt{position:relative;aspect-ratio:1.25;border-radius:10px;overflow:hidden;border:1px solid rgba(11,20,9,.12);background:#10170e;display:block;transition:transform .35s var(--ease),border-color .35s,opacity .7s var(--ease),translate .7s var(--ease)}
+.cwt:hover{transform:translateY(-4px);border-color:var(--blue)}
+.cwt canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;opacity:.85}
+.cwt .cs{position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(255,255,255,.92))}
+.cwt b{position:absolute;left:8px;bottom:16px;font:500 11px var(--mono);color:var(--cream)}
+.cwt small{position:absolute;left:8px;top:7px;font:400 9px var(--mono);color:rgba(11,20,9,.75);background:rgba(255,255,255,.6);padding:1px 5px}
+.cwt .cb{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(11,20,9,.15)}.cwt .cb i{display:block;height:100%;background:var(--blue);width:var(--w,30%)}
+.cwt.sk{background:linear-gradient(90deg,#10170e,#172614,#10170e);background-size:200% 100%;animation:sk 1.4s linear infinite}@keyframes sk{to{background-position:-200% 0}}
+.hero.intro .cwt{opacity:0;translate:0 24px}
+.cwt:nth-child(2){transition-delay:.1s}.cwt:nth-child(3){transition-delay:.2s}.cwt:nth-child(4){transition-delay:.3s}
+.feats4{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid rgba(11,20,9,.12);background:rgba(18,13,10,.6);backdrop-filter:blur(8px);border-radius:12px;padding:14px 6px;transition:opacity 1s var(--ease) 1.1s,translate 1s var(--ease) 1.1s}
+.hero.intro .feats4{opacity:0;translate:0 20px}
+.feats4>div{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;padding:0 12px;border-left:1px solid rgba(11,20,9,.1)}.feats4>div:first-child{border-left:0}
+.feats4 .fi{grid-row:span 2;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(91,194,54,.14);border:1px solid rgba(91,194,54,.4)}
+.feats4 svg{width:17px;height:17px;fill:none;stroke:var(--warn);stroke-width:1.6}
+.feats4 b{font:500 12px var(--sans);color:var(--cream)}.feats4 small{font:400 11px var(--sans);color:rgba(11,20,9,.55)}
+@media (max-width:1100px){.feats4{grid-template-columns:1fr 1fr;row-gap:12px}.feats4>div:nth-child(3){border-left:0}}
+@media (max-width:900px){
+  .hgrid{grid-template-columns:1fr;padding-top:30px}.stage{height:440px}.hdots{display:none}
+  .hbottom{grid-template-columns:1fr}.hero .nav .btn.p{display:none}
+}
+@media (max-width:560px){
+  .hero h1{font-size:clamp(44px,12.5vw,60px)}.stage{height:400px}.pcard{width:190px}
+  .pcard.l{--x:-128px}.pcard.r{--x:128px}.cwrow{grid-template-columns:repeat(4,44%);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}.cwt{scroll-snap-align:start}
+  .feats4>div{padding:0 8px}.btn.big{flex:1;justify-content:center;padding:0 14px;font-size:12px}
+}
+@media (prefers-reduced-motion:reduce){.pcard .pin,.hglow,.hero h1 .l2,.pcard.c .pin::after{animation:none}.hero.intro .pcard,.hero.intro .cwt,.hero.intro .feats4{opacity:1;translate:none}}
+
+
+/* ================= the storm scene (figure + moon + city + embers) ================= */
+.hero .layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hero .sky{z-index:0;display:block;transform:scale(1.04) translate(calc(var(--mx,0)*-8px),calc(var(--my,0)*-6px));transition:transform .2s linear}
+.hero.nosky{background:radial-gradient(40% 50% at 66% 32%,#7ad94f55,transparent 70%),linear-gradient(#2a0905,#ffffff)}
+.hero .figwrap{z-index:1;display:flex;justify-content:flex-end;align-items:flex-end;padding-right:calc((100vw - var(--w))/2 + 2vw)}
+.hero #figure{height:94%;width:auto;overflow:visible;transform:translate(calc(var(--mx,0)*-22px),calc(var(--my,0)*-10px));filter:drop-shadow(0 0 calc(18px + var(--flash,0)*40px) rgba(91,194,54,calc(.35 + var(--flash,0)*.5)))}
+.hero #cloakRim{opacity:calc(.75 + var(--flash,0)*.25)}
+.hero .orb{transform-origin:360px 492px;animation:orb 3.2s ease-in-out infinite}
+@keyframes orb{50%{transform:scale(1.12);opacity:.85}}
+.hero .embers{z-index:2}
+.hero .hglow{z-index:2;background:linear-gradient(90deg,rgba(255,255,255,.94) 0%,rgba(255,255,255,.72) 34%,rgba(255,255,255,.1) 58%,rgba(255,255,255,0) 70%),linear-gradient(0deg,rgba(255,255,255,.96) 0%,rgba(255,255,255,.4) 22%,rgba(255,255,255,0) 40%),linear-gradient(180deg,rgba(255,255,255,.6) 0%,rgba(255,255,255,0) 14%);animation:none}
+.hero .hgrid{grid-template-columns:minmax(0,640px) 1fr}
+.hero.intro #figure{opacity:0;transform:translateY(40px) scale(.97)}
+.hero #figure{transition:opacity 1.6s var(--ease) .2s}
+@media (max-width:900px){
+  .hero .figwrap{justify-content:center;padding-right:0;opacity:.55}
+  .hero #figure{height:70%}
+  .hero .hglow{background:linear-gradient(0deg,rgba(255,255,255,.97) 0%,rgba(255,255,255,.55) 40%,rgba(255,255,255,.35) 70%,rgba(255,255,255,.6) 100%)}
+}
+@media (prefers-reduced-motion:reduce){.hero .orb{animation:none}}
+
+
+/* ---- dithered storm hero (Vantyx-style render) ---- */
+.hero .dith{z-index:0;display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+.hero .hglow{background:linear-gradient(90deg,rgba(255,255,255,.9) 0%,rgba(255,255,255,.62) 34%,rgba(255,255,255,0) 56%),linear-gradient(0deg,rgba(255,255,255,.95) 0%,rgba(255,255,255,.35) 20%,rgba(255,255,255,0) 36%),linear-gradient(180deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,0) 12%)}
+@media (max-width:900px){.hero .hglow{background:linear-gradient(0deg,rgba(255,255,255,.96) 0%,rgba(255,255,255,.6) 38%,rgba(255,255,255,.5) 70%,rgba(255,255,255,.7) 100%)}}
+
+
+/* ---- picture-only hero: the watching eye ---- */
+.hero{min-height:100svh}
+.hero .hglow{background:linear-gradient(180deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,0) 14%),linear-gradient(0deg,rgba(255,255,255,.6) 0%,rgba(255,255,255,0) 12%)}
+@media (max-width:900px){.hero .hglow{background:linear-gradient(180deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,0) 16%)}}
+
+
+/* ---- Vantyx-style hero copy over the watching eye ---- */
+.hero .vxbar{color:rgba(11,20,9,.88);border-bottom:1px solid rgba(11,20,9,.1);position:relative;z-index:4}
+.hero .vxbar .new{border-right:1px solid rgba(11,20,9,.1)}
+.hero .vxbar .new i{background:var(--cream);color:var(--ink)}
+.hero .vxbar .tick div{color:var(--cream)}
+.hero .vxcopy{position:relative;z-index:3;padding:clamp(56px,11vh,120px) 0 40px}
+.hero h1.vx{font:400 clamp(38px,4.4vw,68px)/1.04 var(--mono);letter-spacing:-.035em;text-transform:none;color:var(--cream);max-width:none;text-shadow:0 2px 30px rgba(255,255,255,.6)}
+.hero h1.vx .l1,.hero h1.vx .l2,.hero h1.vx .l3{display:block}
+.hero h1.vx .l2{background:none;-webkit-text-fill-color:currentColor;color:var(--cream);animation:none}
+.hero h1.vx .l2 .w{-webkit-text-fill-color:currentColor}
+.hero .vxcopy .ctas{margin-top:34px;gap:12px}
+.hero .vxcopy .btn{height:44px;padding:0 22px;font:400 13px var(--mono)}
+.hero .vxcopy .btn.d{background:var(--ink);color:var(--cream);border:1px solid rgba(11,20,9,.18)}
+.hero .vxcopy .btn.d:hover{background:#000}
+.hero .hglow{background:linear-gradient(90deg,rgba(255,255,255,.78) 0%,rgba(255,255,255,.45) 30%,rgba(255,255,255,0) 52%),linear-gradient(180deg,rgba(255,255,255,.6) 0%,rgba(255,255,255,0) 18%),linear-gradient(0deg,rgba(255,255,255,.6) 0%,rgba(255,255,255,0) 12%)}
+@media (max-width:900px){.hero .hglow{background:linear-gradient(180deg,rgba(255,255,255,.75) 0%,rgba(255,255,255,.45) 45%,rgba(255,255,255,0) 62%)}.hero .vxbar .new span{display:none}}
+@media (max-width:560px){.hero h1.vx{font-size:clamp(30px,9vw,40px)}.hero .vxcopy .ctas .btn{flex:1;padding:0 10px;font-size:12px}}
+
+/* ---- 3D tilt ---- */
+.tilt{--rx:0deg;--ry:0deg;--px:0px;--py:0px;--gx:50%;--gy:50%;position:relative;transform:perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry));transition:transform .5s var(--ease),box-shadow .5s var(--ease),opacity .8s var(--ease)!important;will-change:transform}
+.reveal:not(.in) .tilt.st{transform:perspective(1000px) translateY(14px)}
+.reveal.in .tilt.st,.reveal.in.tilt{transform:perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry))}
+.tilt.tilting{transition:transform .12s linear,box-shadow .4s var(--ease)!important;box-shadow:0 30px 60px -20px rgba(0,0,0,.6),0 0 0 1px rgba(122,217,79,.35);z-index:2}
+.tilt::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(420px circle at var(--gx) var(--gy),rgba(11,20,9,.16),transparent 45%);z-index:3}
+.price .hot.tilt::after{background:radial-gradient(420px circle at var(--gx) var(--gy),rgba(255,255,255,.28),transparent 45%)}
+.tilt.tilting::after{opacity:1}
+.tilt .dp .ui,.tilt .shot .win{transform:translate(var(--px),var(--py));transition:transform .5s var(--ease)}
+.tilt.tilting .dp .ui,.tilt.tilting .shot .win{transition:transform .12s linear}
+.plat,.chk,.price,.c3{perspective:1200px}
+
+/* ---- install + open it the first time ---- */
+.qrwrap{margin-top:30px;width:min(300px,100%);aspect-ratio:1;background:var(--blue);padding:0}
+.qrwrap canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+.qrcap{display:flex;gap:26px;flex-wrap:wrap}
+.plat svg.fill{fill:var(--cream);stroke:none}
+.plat .cmd{display:inline-block;align-self:flex-start;background:var(--ink);border:1px solid var(--line);padding:5px 9px}
+.plat>div.me{border-color:var(--warn);box-shadow:inset 0 0 0 1px var(--warn)}
+.plat>div.me h3::after{content:"your system";font:400 10px var(--mono);color:var(--warn);margin-left:8px;letter-spacing:.06em;text-transform:uppercase}
+.cmds{margin-top:12px;background:var(--panel);border:1px solid var(--line);padding:16px 18px;font:400 12px/1.8 var(--mono);color:var(--cream);overflow-x:auto;white-space:pre}
+.guides .vcard{background:var(--panel2)}
+.guides .vcard.me{box-shadow:inset 0 0 0 1px var(--warn)}
+.guides .txt b{color:var(--cream);font-weight:600}.guides .alt{margin-top:12px;font-size:12px}
+.shot{position:relative;height:270px;background:radial-gradient(120% 90% at 30% 10%,#1d4212 0%,#121b0f 55%,#0b120a 100%);display:grid;place-items:center;overflow:hidden}
+.win{width:78%;max-width:300px;background:#f6f1e8;color:var(--ink);box-shadow:0 18px 50px rgba(0,0,0,.45);font:400 10px var(--sans);position:relative}
+.win .tb{display:flex;align-items:center;gap:5px;padding:6px 8px;background:#ebe3d6;border-bottom:1px solid rgba(18,13,10,.1)}
+.win .tb i{width:7px;height:7px;border-radius:50%;background:#d8cbb8}.win .tb i:nth-child(1){background:#ff5f57}.win .tb i:nth-child(2){background:#febc2e}.win .tb i:nth-child(3){background:#28c840}
+.win .tb span{flex:1;margin-left:8px;background:#fff;padding:2px 8px;font:400 9px var(--mono);color:rgba(18,13,10,.6)}
+.win .tb b{font-size:12px;padding:0 4px;color:var(--ink)}
+.win .mbody{height:120px;position:relative}
+.menu{position:absolute;left:10px;top:6px;width:150px;background:#fff;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:4px 0;font:400 10px var(--sans)}
+.menu.r{left:auto;right:8px;top:30px}
+.menu>div{padding:5px 12px}.menu>div:first-child{font-weight:600}.menu.r>div:first-child{font-weight:400}
+.menu .hl{animation:mhl 6s infinite}
+@keyframes mhl{0%,38%{background:none;color:inherit}42%,70%{background:var(--blue);color:var(--ink)}74%,100%{background:none;color:inherit}}
+.dock{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:7px;padding:6px 9px;background:rgba(11,20,9,.18);backdrop-filter:blur(6px)}
+.dock span{width:22px;height:22px;background:rgba(11,20,9,.35)}
+.dock .app{background:url(/assets/app-192.png?v=5) center/cover;animation:dockin 6s infinite}
+@keyframes dockin{0%,62%{transform:scale(0);opacity:0}70%{transform:scale(1.25) translateY(-6px);opacity:1}78%,92%{transform:none;opacity:1}100%{opacity:0}}
+.pop{position:absolute;right:6px;top:30px;width:170px;background:#fff;box-shadow:0 8px 24px rgba(0,0,0,.2);padding:10px 12px;display:flex;flex-direction:column;gap:2px;animation:popin 6s infinite}
+.pop span{color:rgba(18,13,10,.55);font:400 9px var(--mono)}.pop div{display:flex;gap:6px;margin-top:8px}
+.pop em{font-style:normal;border:1px solid rgba(18,13,10,.2);padding:3px 10px}.pop em.ok{background:var(--ink);color:var(--cream);border-color:var(--ink);animation:okp 6s infinite}
+@keyframes popin{0%,30%{opacity:0;transform:translateY(-6px)}36%,90%{opacity:1;transform:none}96%,100%{opacity:0}}
+@keyframes okp{0%,66%{background:var(--ink)}70%,76%{background:var(--blue);color:var(--ink)}80%,100%{background:var(--ink)}}
+.win .mbody,.win{min-height:150px}
+.pcur{position:absolute;width:15px;height:15px;left:0;top:0;pointer-events:none}
+.guides [data-os=mac] .pcur{animation:cmac 6s infinite}
+.guides [data-os=win] .pcur{animation:cwin 6s infinite}
+.guides [data-os=linux] .pcur{animation:clin 6s infinite}
+@keyframes cmac{0%{left:66%;top:86%}30%{left:18%;top:30%}42%,56%{left:28%;top:51%;transform:none}62%{left:28%;top:51%;transform:scale(.8)}68%{left:28%;top:51%;transform:none}80%,100%{left:58%;top:88%}}
+@keyframes cwin{0%{left:30%;top:84%}24%{left:80%;top:26%;transform:none}29%{left:80%;top:26%;transform:scale(.8)}34%{left:80%;top:26%;transform:none}48%,64%{left:52%;top:54%;transform:none}70%{left:52%;top:54%;transform:scale(.8)}75%{left:52%;top:54%;transform:none}88%,100%{left:36%;top:86%}}
+@keyframes clin{0%{left:26%;top:86%}24%{left:80%;top:26%;transform:none}29%{left:80%;top:26%;transform:scale(.8)}34%{left:80%;top:26%;transform:none}46%,62%{left:62%;top:55%;transform:none}68%{left:62%;top:55%;transform:scale(.8)}73%{left:62%;top:55%;transform:none}88%,100%{left:40%;top:86%}}
+.menu.r{animation:popin 6s infinite}
+@media (prefers-reduced-motion:reduce){.pcur{display:none}.menu .hl,.dock .app,.pop,.menu.r,.pop em.ok{animation:none}}
+
+/* ---- animations (Vantyx set) ---- */
+.hero .w{display:inline-block;transition:opacity 1s var(--ease),filter 1s var(--ease),transform 1s var(--ease);transition-delay:calc(var(--i)*70ms + 120ms)}
+.hero.intro .w{opacity:0;filter:blur(10px);transform:translateY(26px)}
+.hero .sub,.hero .ctas{transition:opacity 1s var(--ease) .75s,transform 1s var(--ease) .75s}.hero .ctas{transition-delay:.9s}
+.hero.intro .sub,.hero.intro .ctas{opacity:0;transform:translateY(16px)}
+.caret{display:inline-block;width:1px;height:12px;background:var(--ink);margin-left:1px;vertical-align:-2px;animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
+.ui .go{transition:background .2s,transform .2s}.ui .go.hot{background:var(--blue);color:var(--ink);transform:scale(.94)}
+.ui .row.ar{transition:opacity .4s var(--ease),background .4s}.ui .row.ar.off{opacity:0}.ui .row.hot{background:rgba(91,194,54,.14)}
+#mapRows .row{transition:opacity .35s var(--ease),transform .35s var(--ease)}#mapRows .row.off{opacity:0;transform:translateX(-8px)}
+.cur{position:absolute;left:0;top:0;width:16px;height:16px;z-index:3;pointer-events:none;will-change:transform}
+.tabs{position:relative}.tabs button{position:relative;z-index:1;background:none!important}
+.slab{position:absolute;top:4px;bottom:4px;left:0;background:var(--cream);transition:transform .5s var(--ease),width .5s var(--ease);z-index:0}
+.prog{position:absolute;left:8px;right:8px;bottom:3px;height:1.5px;overflow:hidden}.prog i{display:block;height:100%;background:var(--blue);transform-origin:left;transform:scaleX(0)}
+.tab,.tabvis .ui{transition:opacity .38s var(--ease),filter .38s var(--ease),transform .38s var(--ease)}
+.out{opacity:0!important;filter:blur(6px);transform:translateY(8px)}
+.glass{position:relative;z-index:2;width:100%;display:grid;place-items:center;transition:transform .6s var(--ease)}
+.cardimg{transition:opacity .45s var(--ease)}.cardimg.fade{opacity:.15}
+.st{opacity:0;transform:translateY(14px);transition:opacity .8s var(--ease),transform .8s var(--ease)}.reveal.in .st{opacity:1;transform:none}
+.tearhint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:3;font:400 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink);background:var(--blue);padding:2px 8px;pointer-events:none}
+.outro{cursor:crosshair}
+@media (hover:none){.tearhint{display:none}}
+@media (prefers-reduced-motion:reduce){.hero.intro .w,.hero.intro .sub,.hero.intro .ctas,.st{opacity:1!important;filter:none!important;transform:none!important}.caret{animation:none}}
+
+@media (max-width:900px){
+  .links,.nav .btn.l{display:none}.ca{margin-left:auto}
+  .head,.split,.rtop,.ract,.price{grid-template-columns:1fr}.rtop>div+div,.ract>div+div,.price>div+div{border-left:0;border-top:1px solid var(--line)}
+  .head>div[style]{justify-self:start!important}
+  .c3{grid-template-columns:1fr}.tabvis,.whyvis{min-height:0;padding:28px 18px}.sticky{position:static}
+  .chains th,.chains td{padding:12px 16px}.rtop>div,.ract>div{padding:22px}.notes{padding:18px 22px}
+  .steps4{grid-template-columns:1fr 1fr}.steps4>div:nth-child(3){border-left:0}.steps4>div:nth-child(n+3){border-top:1px solid var(--line)}
+}
+@media (max-width:560px){
+  :root{--w:calc(100vw - 32px)}.nav .btn.d{display:none}.ca{font-size:11px}.bar .new span{display:none}
+  .scanbox{flex-direction:column}.scanbox input{flex:0 0 58px}.scanbox .btn{height:54px}.hero .ctas .btn{flex:1}
+  .plat,.chk,.feats{grid-template-columns:1fr}.vcard .dp{height:260px}.tabs button{font-size:11px}
+}
+@media (prefers-reduced-motion:reduce){.tick div{animation:none}.reveal{opacity:1;transform:none}*{scroll-behavior:auto}}
+
+/* ---- light theme fixes: keep dark text on green, keep the mock UI panels light ---- */
+.ui{background:#ffffff;color:#0b1409;box-shadow:0 18px 50px rgba(11,20,9,.14),0 0 0 1px rgba(11,20,9,.08)}
+.ui .go{background:#0b1409;color:#ffffff}
+.btn.p,.price .hot,.ptag.hot,.hero .ca .buy,.toast,.tabs button,.tgl span{color:#0b1409}
+.tabs button.on,.tgl span:first-child{background:#ffffff}
+.price .hot .desc{color:rgba(11,20,9,.72)}
+.btn.l{background:#0b1409;color:#ffffff}.btn.l:hover{background:#000}
+.btn.d{background:#ffffff;color:#0b1409;border:1px solid rgba(11,20,9,.2)}.btn.d:hover{background:#f1f6ed}
+.hero .vxcopy .btn.d{background:#ffffff;color:#0b1409;border:1px solid rgba(11,20,9,.2)}
+.hero h1.vx{text-shadow:0 2px 30px rgba(255,255,255,.9)}
+.hero .hglow{background:linear-gradient(90deg,rgba(255,255,255,.92) 0%,rgba(255,255,255,.7) 30%,rgba(255,255,255,0) 54%),linear-gradient(180deg,rgba(255,255,255,.92) 0%,rgba(255,255,255,.55) 12%,rgba(255,255,255,0) 22%),linear-gradient(0deg,rgba(255,255,255,.7) 0%,rgba(255,255,255,0) 14%)!important}
+@media (max-width:900px){.hero .hglow{background:linear-gradient(180deg,rgba(255,255,255,.95) 0%,rgba(255,255,255,.75) 45%,rgba(255,255,255,0) 62%)!important}}
+.hero .vxbar .new i{background:#0b1409;color:#ffffff}
+code{background:rgba(11,20,9,.06)}
+.scanbox{background:#ffffff}
+.lbar.on{background:#0b1409;color:#ffffff}
+.outro{color:#0b1409}.outro p{background:#5bc236}
+.shot{background:radial-gradient(120% 90% at 30% 10%,#d6eccb 0%,#eef5ea 55%,#f7faf5 100%)}
+.dock{background:rgba(11,20,9,.12)}.dock span{background:rgba(11,20,9,.2)}
+</style>
+</head>
+<body>
+<noscript><p style="padding:16px;background:#120d0a;color:#f3eadb;font-family:monospace">EXPOSA needs JavaScript for the scanner and the live feed.</p></noscript>
+<div class="lbar" id="launchBar"></div>
+
+<!-- 1 · hero -->
+<header class="hero rails intro" id="top">
+  <canvas id="heroDither" class="layer dith" aria-hidden="true"></canvas>
+  <div class="hglow" aria-hidden="true"></div>
+  <div class="wrap">
+    <nav class="nav">
+      <a class="logo" href="/" aria-label="EXPOSA home"><img src="/assets/mark-ink.png?v=5" alt="" width="30" height="30">EXPOSA</a>
+      <div class="ca" id="caPill"><span>CA</span><b id="caShort">Coming soon</b><button class="cp" id="caCopy" hidden aria-label="Copy contract address">⧉</button><button class="buy" id="navBuy" hidden>Buy</button></div>
+      <div class="links"><a href="#scan">Scanner</a><a href="#live">Live</a><a href="#install">App</a><a href="#free">Free</a><a href="#token">$EXPOSA</a></div>
+      <a class="btn l" href="#install">Install app</a><a class="btn p" href="#token">Buy $EXPOSA</a>
+    </nav>
+    <div class="bar vxbar">
+      <div class="new"><i>New</i><span>EXPOSA app 1.0 is out, free to install</span></div>
+      <div class="tick" aria-hidden="true"><div id="tickRow"></div></div>
+    </div>
+    <div class="hcopy vxcopy">
+      <h1 class="vx"><span class="l1">Your key is public.</span><span class="l2">Q-Day is watching.</span><span class="l3">Scan before it sees.</span></h1>
+      <div class="ctas"><a class="btn l" href="#install">Install EXPOSA app</a><a class="btn d" href="#scan">Scan in your browser</a></div>
+    </div>
+  </div>
+</header>
+
+<!-- 2 · the scanner (Vantyx: "The vault that never touches the internet") -->
+<section class="sec rails" id="scan">
+  <div class="wrap">
+    <div class="head reveal"><h2>The scanner that never touches your keys</h2><p>EXPOSA reads public chain data only: nonces, balances and code. Paste any address, EVM or Bitcoin, and see in seconds whether its public key is already on chain and how much sits behind it. No wallet connection, no signature, nothing stored per address. Live on Robinhood Chain; it also reads Ethereum, Base, Arbitrum and Bitcoin.</p></div>
+    <div class="scanwrap">
+      <form class="scanbox reveal" id="scanForm" autocomplete="off"><input id="scanIn" placeholder="0x… or bc1… paste any wallet address" spellcheck="false" aria-label="Wallet address"><button class="btn l" type="submit" id="scanBtn">Scan</button></form>
+      <div class="hint reveal">Read-only. No wallet connection, no signature. <button type="button" id="useMine">Use my connected wallet</button> · <button type="button" id="tryV">Try vitalik.eth</button> · <button type="button" id="tryW">Try a Bitcoin whale</button></div>
+      <div class="err" id="scanErr" role="alert"></div>
+      <div class="result" id="result" aria-live="polite"></div>
+    </div>
+    <div class="c3 reveal">
+      <div class="vcard"><div class="dp"><canvas data-s="field" aria-hidden="true"></canvas>
+        <div class="ui"><div class="bar2"><i></i><i></i><i></i>&nbsp;EXPOSA · read-only</div><div class="in"><div class="m" style="font-size:11px">Paste an address</div><div class="fake"><span><span id="typed"></span><b class="caret"></b></span><span class="go" id="saBtn">Scan</span></div><div class="row ar"><span class="m">signature requested</span><span class="n">none</span></div><div class="row ar"><span class="m">data source</span><span>public RPC</span></div><div class="row ar"><span class="m">verdict</span><span class="chip y">EXPOSED</span></div></div></div><svg class="cur" id="cur1" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 1l11 7-5 1 3 5-2 1-3-5-4 3z" fill="#120d0a" stroke="#f3eadb" stroke-width="1"/></svg></div>
+        <div class="txt"><h3>Read-only scan</h3><p>Every number comes from public RPCs. EXPOSA never opens a signature request.</p></div></div>
+      <div class="vcard"><div class="dp"><canvas data-s="grid" aria-hidden="true"></canvas>
+        <div class="ui"><div class="bar2"><i></i><i></i><i></i>&nbsp;Exposure map (example)</div><div class="in" id="mapRows"><div class="row"><span>Robinhood Chain</span><span class="y">signed 14×</span></div><div class="row"><span>Ethereum</span><span class="y">signed 5,979×</span></div><div class="row"><span>Base</span><span class="n">never signed</span></div><div class="row"><span>Arbitrum</span><span class="n">never signed</span></div><div class="row"><span>Bitcoin</span><span class="m">separate key</span></div></div></div></div>
+        <div class="txt"><h3>Every chain your key touched</h3><p>One signature on any EVM chain exposes the key on all of them.</p></div></div>
+      <div class="vcard"><div class="dp"><canvas data-s="rings" aria-hidden="true"></canvas>
+        <div class="ui"><div class="bar2"><i></i><i></i><i></i>&nbsp;<span class="dot"></span>live · Robinhood Chain</div><div class="in"><div class="m" style="font-size:11px">Keys revealed, last 24 h</div><div class="bigv" id="lRev">–</div><div class="row"><span class="m">signed transactions</span><span id="lTx">–</span></div><div class="row"><span class="m">last first-signer</span><span id="lLast">–</span></div></div></div></div>
+        <div class="txt"><h3>Live reveal feed</h3><p>Wallets signing their very first transaction on Robinhood Chain, counted block by block.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 · tabs (Vantyx: Vault / Agents / Guardian / Recovery) -->
+<section class="sec rails" id="live">
+  <div class="wrap split">
+    <div class="reveal">
+      <div class="tabs" id="tabs" role="tablist"><span class="slab" id="slab"></span><button class="on" data-t="t1" role="tab">Live<i class="prog"><i></i></i></button><button data-t="t2" role="tab">EVM<i class="prog"><i></i></i></button><button data-t="t3" role="tab">Bitcoin<i class="prog"><i></i></i></button><button data-t="t4" role="tab">Smart wallets<i class="prog"><i></i></i></button></div>
+      <div class="tab" id="t1"><h2>Keys go public every minute</h2><p class="lead" style="margin-top:20px">Each first signature puts a public key on chain for good. EXPOSA watches Robinhood Chain block by block and counts them as they happen.</p>
+        <div class="feats"><div><span class="lbl">Keys revealed · 24 h</span><span class="v" id="sRev">–</span></div><div><span class="lbl">Signed txs · 24 h</span><span class="v" id="sTx">–</span></div><div><span class="lbl">Wallets scanned on EXPOSA</span><span class="v" id="sScans">–</span></div><div><span class="lbl">Of them exposed</span><span class="v" id="sPct">–</span></div></div></div>
+      <div class="tab" id="t2" hidden><h2>One signature exposes it everywhere</h2><p class="lead" style="margin-top:20px">An Ethereum address is a hash of a public key. The first transaction it signs, on any EVM chain, lets anyone recover that key.</p>
+        <div class="feats"><div><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg><b>Nonce above 0</b>The address has signed: its key is public.</div><div><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg><b>Same key, every chain</b>Ethereum, Base, Arbitrum, Robinhood Chain.</div><div><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg><b>EIP-7702 aware</b>Delegated accounts still sign with ECDSA.</div><div><svg viewBox="0 0 24 24"><path d="M12 3v18M7 8h7a3 3 0 010 6H8"/></svg><b>Dollar value</b>ETH, USDG, USDC and USDT counted.</div></div></div>
+      <div class="tab" id="t3" hidden><h2>Spent once, exposed for good</h2><p class="lead" style="margin-top:20px">A Bitcoin address hides its key until coins are spent from it. Taproot addresses carry the key from day one.</p>
+        <div class="feats"><div><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14"/></svg><b>P2PKH · P2WPKH</b>Hidden until the first spend.</div><div><svg viewBox="0 0 24 24"><path d="M12 4l8 16H4z"/></svg><b>Taproot</b>Exposed by design, even if never spent.</div><div><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0116 0"/></svg><b>Address reuse</b>Balance left on a spent address is flagged.</div><div><svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z M9 9h6v6H9z"/></svg><b>Two sources</b>Blockstream, then mempool.space.</div></div></div>
+      <div class="tab" id="t4" hidden><h2>Contracts have no key. Their signers do.</h2><p class="lead" style="margin-top:20px">A Safe or any contract wallet can't be broken by Shor's algorithm itself. The keys that control it can.</p>
+        <div class="feats"><div><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3"/><path d="M5 20a7 7 0 0114 0"/></svg><b>Find the signers</b>Owners listed on the explorer.</div><div><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg><b>Scan each one</b>Every signer is a normal wallet.</div><div><svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20"/></svg><b>Rotate exposed ones</b>Swap them for fresh, never-signed keys.</div><div><svg viewBox="0 0 24 24"><path d="M12 3l8 4v6c0 4-3.5 7-8 8-4.5-1-8-4-8-8V7z"/></svg><b>Threshold matters</b>2-of-3 with two exposed keys is still two keys.</div></div></div>
+    </div>
+    <div class="dp tabvis reveal" id="tabvis"><canvas data-s="sphere" aria-hidden="true"></canvas><div class="glass" id="glass">
+      <div class="ui feedui" data-v="t1"><div class="bar2"><i></i><i></i><i></i>&nbsp;<span class="dot"></span>First signatures · Robinhood Chain</div><div class="in" id="feed"><div class="row"><span class="m">loading</span><span>Reading the newest blocks…</span></div></div><div class="in m" id="feedNote" style="font-size:11px;border-top:1px solid rgba(18,13,10,.1)">Each row: a wallet signing its very first transaction.</div></div>
+      <div class="ui" data-v="t2" hidden><div class="bar2"><i></i><i></i><i></i>&nbsp;Example: one address, four chains</div><div class="in"><div class="row"><span>Robinhood Chain</span><span class="y">nonce 14</span></div><div class="row"><span>Ethereum</span><span class="y">nonce 5,979 · 7702</span></div><div class="row"><span>Base</span><span class="y">nonce 70</span></div><div class="row"><span>Arbitrum</span><span class="y">nonce 14</span></div><div class="row"><span><b>Verdict</b></span><span class="chip y">EXPOSED</span></div></div></div>
+      <div class="ui" data-v="t3" hidden><div class="bar2"><i></i><i></i><i></i>&nbsp;Example: Bitcoin address types</div><div class="in"><div class="row"><span>1… P2PKH, never spent</span><span class="n">hidden</span></div><div class="row"><span>bc1q… P2WPKH, spent</span><span class="y">exposed</span></div><div class="row"><span>bc1q… P2WSH, spent</span><span class="y">exposed</span></div><div class="row"><span>bc1p… Taproot</span><span class="y">exposed</span></div><div class="row"><span>3… P2SH, never spent</span><span class="n">hidden</span></div></div></div>
+      <div class="ui" data-v="t4" hidden><div class="bar2"><i></i><i></i><i></i>&nbsp;Example: a 2-of-3 Safe</div><div class="in"><div class="row"><span><b>Safe 0x5a…91</b></span><span class="chip m">SMART WALLET</span></div><div class="row"><span>signer 0x1f…c0</span><span class="y">exposed</span></div><div class="row"><span>signer 0x8b…2e</span><span class="y">exposed</span></div><div class="row"><span>signer 0xd4…77</span><span class="n">hidden</span></div><div class="row"><span class="m">exposed signers</span><span class="y">2 of 3: enough to sign</span></div></div></div>
+    </div></div>
+  </div>
+</section>
+
+<!-- 4 · install (Vantyx: "Download the offline vault") -->
+<section class="sec rails" id="install">
+  <div class="wrap split top">
+    <div class="reveal"><h2>Install the<br>EXPOSA app</h2><p class="lead" style="margin-top:20px">One tap from your browser, on a computer or a phone. It opens in its own window, starts from your Dock, Start menu or home screen, and updates itself. Nothing to sign, no wallet to connect.</p>
+      <div class="qrwrap"><canvas id="qrCv" width="37" height="37" aria-label="QR code: open exposa.xyz on your phone to install EXPOSA" role="img"></canvas></div>
+      <div class="small qrcap"><span id="qrFrame">frame 1 / 8</span><span>scan with your phone · opens the installer</span></div></div>
+    <div class="reveal">
+      <div class="plat">
+        <div data-os="mac"><svg viewBox="0 0 24 24" class="fill"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg><h3>macOS</h3><p>Safari (Add to Dock) or Chrome and Edge, on every Apple Silicon and Intel Mac.</p><div class="acts"><button class="btn l s" data-install>Install app</button><a class="btn o s" href="#open">How</a></div><div class="foot">v1.0 · <b>FREE</b></div></div>
+        <div data-os="win"><svg viewBox="0 0 24 24" class="fill"><path d="M3 5.5 10.5 4.5v7H3zM11.5 4.4 21 3v8.5h-9.5zM3 12.5h7.5v7L3 18.5zM11.5 12.5H21V21l-9.5-1.400z"/></svg><h3>Windows</h3><p>Windows 10 and 11, from Edge or Chrome. Lands in Start and the taskbar.</p><div class="acts"><button class="btn l s" data-install>Install app</button><a class="btn o s" href="#open">How</a></div><div class="foot">v1.0 · <b>FREE</b></div></div>
+        <div data-os="linux"><svg viewBox="0 0 24 24"><path d="M12 3c-2 0-3 1.700-3 4 0 1.500.400 2.300-.500 3.700C7.300 12.500 6 14.400 6 16.500c0 1 .3 1.700.8 2.200L6 20.500h12l-.8-1.800c.5-.5.8-1.200.8-2.200 0-2.100-1.300-4-2.500-5.800-.9-1.400-.5-2.200-.5-3.700 0-2.300-1-4-3-4Z"/><circle cx="10.6" cy="7" r=".6"/><circle cx="13.400" cy="7" r=".6"/></svg><h3>Linux</h3><p>Chrome, Chromium or Edge on any modern distribution. No root, no package.</p><div class="acts"><button class="btn l s" data-install>Install app</button><a class="btn o s" href="#open">How</a></div><div class="foot">v1.0 · <b>FREE</b></div></div>
+        <div data-os="cli"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16"/><path d="M7 9l3 3-3 3M12 15h5"/></svg><h3>Command line</h3><p>Scan from your terminal on Windows, macOS and Linux, or call the JSON API.</p><code class="cmd">npx exposa-cli 0x…</code><div class="acts"><a class="btn l s" href="https://www.npmjs.com/package/exposa-cli" target="_blank" rel="noopener">npm package</a><button class="btn o s" id="cmdsBtn">Commands</button></div><div class="foot">NODE 18+ · <b>FREE</b></div></div>
+      </div>
+      <pre class="cmds" id="cmds" hidden>npx exposa-cli &lt;address&gt;        scan an EVM (0x…) or Bitcoin address
+npx exposa-cli &lt;address&gt; --json  the raw result, for scripts
+npx exposa-cli feed               first-time signers on Robinhood Chain, live
+npx exposa-cli whale              the largest exposed address we checked
+GET  /api/scan?address=…        the same scan over HTTP (20 / min)</pre>
+      <p class="note" style="border-top:1px solid var(--line);padding-top:16px">No file to verify: the app installs straight from <b style="color:var(--cream)">exposa.xyz</b> over HTTPS and runs in your browser's sandbox. Check the address bar before you install. The CLI is open: <code>npm view exposa-cli</code>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 5 · open it the first time -->
+<section class="sec rails" id="open">
+  <div class="wrap">
+    <div class="reveal" style="margin-bottom:44px"><h2>Open it the<br>first time</h2><p class="lead" style="margin-top:18px">EXPOSA installs from your browser, so there is no SmartScreen or Gatekeeper warning. Pick your system and follow three steps. On a phone, scan the QR above: iPhone, Share → Add to Home Screen; Android, Install app.</p></div>
+    <div class="c3 reveal guides">
+      <div class="vcard" data-os="mac"><div class="shot"><div class="win"><div class="tb"><i></i><i></i><i></i><span>exposa.xyz</span></div><div class="mbody"><div class="menu"><div>File</div><div class="mi">New Window</div><div class="mi hl">Add to Dock…</div><div class="mi">Close Window</div></div></div></div><div class="dock"><span></span><span></span><span class="app"></span><span></span></div><svg class="pcur" viewBox="0 0 16 16"><path d="M2 1l11 7-5 1 3 5-2 1-3-5-4 3z" fill="#f3eadb" stroke="#120d0a"/></svg></div>
+        <div class="txt"><h3>macOS</h3><p>Safari adds it to the Dock, no warning.</p><ol><li>Open <b>exposa.xyz</b> in Safari</li><li><b>File → Add to Dock…</b>, then <b>Add</b></li><li>Open EXPOSA from the Dock or Launchpad</li></ol><p class="alt">Chrome or Edge on a Mac: use the install icon in the address bar.</p></div></div>
+      <div class="vcard" data-os="win"><div class="shot"><div class="win"><div class="tb"><i></i><i></i><i></i><span>exposa.xyz</span><b class="inst">⊕</b></div><div class="pop"><b>Install EXPOSA?</b><span>exposa.xyz</span><div><em class="ok">Install</em><em>Cancel</em></div></div></div><svg class="pcur" viewBox="0 0 16 16"><path d="M2 1l11 7-5 1 3 5-2 1-3-5-4 3z" fill="#f3eadb" stroke="#120d0a"/></svg></div>
+        <div class="txt"><h3>Windows</h3><p>Edge or Chrome installs it in one click.</p><ol><li>Open <b>exposa.xyz</b> in Edge or Chrome</li><li>Click the <b>install icon</b> in the address bar, or <b>Install app</b> above</li><li>Click <b>Install</b>: EXPOSA is now in Start</li></ol></div></div>
+      <div class="vcard" data-os="linux"><div class="shot"><div class="win"><div class="tb"><i></i><i></i><i></i><span>exposa.xyz</span><b class="dots">⋮</b></div><div class="menu r"><div class="mi">New tab</div><div class="mi">Cast, save and share ›</div><div class="mi hl">Install page as app…</div><div class="mi">Settings</div></div></div><svg class="pcur" viewBox="0 0 16 16"><path d="M2 1l11 7-5 1 3 5-2 1-3-5-4 3z" fill="#f3eadb" stroke="#120d0a"/></svg></div>
+        <div class="txt"><h3>Linux</h3><p>No root needed. Any distribution with Chrome or Chromium.</p><ol><li>Open <b>exposa.xyz</b> in Chrome or Chromium</li><li><b>⋮ → Cast, save and share → Install page as app</b></li><li>Launch EXPOSA from your app menu</li></ol><p class="alt">Terminal instead: <code>npx exposa-cli 0x…</code></p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 · why (Vantyx: "Why offline is safer") -->
+<section class="sec rails" id="why">
+  <div class="wrap split">
+    <div class="reveal"><h2>Why a public key matters</h2><p class="lead" style="margin-top:20px">Today's wallets are safe against today's computers. The worry is tomorrow: a public key on chain stays there forever, waiting.</p>
+      <ul class="blist">
+        <li><b>Signatures reveal keys.</b> Anyone can recover the public key from an ECDSA signature. Ethereum does it to know who sent a transaction.</li>
+        <li><b>Chains never forget.</b> Once revealed, the key stays public on every chain that address uses.</li>
+        <li><b>Shor's algorithm.</b> A large fault-tolerant quantum computer could turn a public key into its private key.</li>
+        <li><b>Harvest now, steal later.</b> Exposed keys with big balances would be the first targets on Q-Day.</li>
+        <li><b>Hashes still hold.</b> Never-signed addresses show only a hash, which Shor's algorithm does not break.</li>
+      </ul>
+      <p class="aside">Not panic. No quantum computer can do this today, and estimates run from years to decades. Moving long-term savings to a fresh, never-signed address costs one transaction.</p></div>
+    <div class="dp whyvis reveal"><canvas data-s="sphere" aria-hidden="true"></canvas>
+      <div class="ui"><div class="bar2"><i></i><i></i><i></i>&nbsp;Largest exposed address we checked</div><div class="in"><div class="m" style="font-size:11px">bc1qgdjq…wvw97 · Bitcoin</div><div class="bigv y" style="margin:6px 0" id="whaleUsd">–</div><div class="fake"><span id="whaleWhy">public key revealed by spent outputs</span></div><div class="row"><span class="m">read live</span><span id="whaleAt">–</span></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 · check it (Vantyx: "Don't trust the label. Check it.") -->
+<section class="sec rails" id="check">
+  <div class="wrap split top">
+    <div class="reveal sticky"><h2>Don't trust the scan. Check it.</h2>
+      <div class="dp" style="margin-top:34px;padding:34px;display:grid;place-items:center;min-height:320px"><canvas data-s="waves" aria-hidden="true"></canvas>
+        <div class="ui" style="width:100%;max-width:360px"><div class="bar2"><i></i><i></i><i></i>&nbsp;terminal</div><div class="in" style="font:400 11.5px var(--mono);line-height:1.7">$ curl -s rpc.mainnet.chain.robinhood.com \<br>&nbsp;&nbsp;-d '{"method":"eth_getTransactionCount",<br>&nbsp;&nbsp;"params":["0x4522…415f","latest"]…}'<br><span class="y">{"result":"0x26"}</span> <span class="m">← 38 signed: exposed</span></div></div></div></div>
+    <div class="reveal">
+      <p class="lead">"Exposed" is easy to write on a screen. Here are four ways to check a EXPOSA result yourself, without taking our word for anything.</p>
+      <div class="chk">
+        <div><span class="n">01</span><h3>Open the explorer</h3><p>Look the address up on Blockscout or Etherscan. Any sent transaction means it has signed.</p></div>
+        <div><span class="n">02</span><h3>Ask the RPC</h3><p>Call <code>eth_getTransactionCount</code> on a public RPC. Above <code>0x0</code> is exposed.</p></div>
+        <div><span class="n">03</span><h3>Watch your wallet</h3><p>EXPOSA never opens a signature request. If a "scanner" asks you to sign, close it.</p></div>
+        <div><span class="n">04</span><h3>Compare chains</h3><p>Same address on Ethereum, Base, Arbitrum and Robinhood Chain: one signature anywhere is enough.</p></div>
+      </div>
+      <div class="prose">
+        <p>The live feed reads every new Robinhood Chain block and counts wallets whose transaction has nonce 0: their very first signature. Each row links to that transaction on the explorer.</p>
+        <p>Scans ask four EVM chains at once and retry each one three times. If a chain still doesn't answer, the result says NOT SURE instead of calling a wallet safe. Bitcoin is read from Blockstream, with mempool.space as a fallback.</p>
+        <p>Nothing is stored per address. EXPOSA keeps totals only, with each wallet counted once as a salted hash. No account, no sign-in, no wallet connection needed.</p>
+        <p>No external security audit yet. The math is public: ECDSA public-key recovery is how every Ethereum node reads a transaction's sender.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 · $EXPOSA (Vantyx: "What holders get") -->
+<section class="sec rails" id="token">
+  <div class="wrap split">
+    <div class="reveal"><h2>$EXPOSA</h2><p class="lead" style="margin-top:20px">The token of the scanner, on Robinhood Chain via Pons. Buy it from this page with your own wallet.</p>
+      <ul class="olist">
+        <li><span>01</span><div><b>One contract.</b> The CA is shown only here and on our X. Anything else is not $EXPOSA.</div></li>
+        <li><span>02</span><div><b>Buy from the site.</b> Your wallet signs one Pons buy; tokens land in your wallet. Pons stays one tap away.</div></li>
+        <li><span>03</span><div><b>Burns on chain.</b> Every dev burn and buyback is listed with its transaction.</div></li>
+        <li><span>04</span><div><b>No promises.</b> A token is not a return. Never buy more than you can lose.</div></li>
+      </ul>
+      <div class="ctas"><button class="btn l" id="tokBuy" disabled>Buy $EXPOSA</button><a class="btn o" id="tokPons" href="https://ponsfamily.com" target="_blank" rel="noopener">Pons ↗</a></div></div>
+    <div class="reveal">
+      <div class="dp" style="padding:34px;display:grid;place-items:center"><canvas data-s="grid" aria-hidden="true"></canvas>
+        <div class="ui" style="width:100%;max-width:440px"><div class="bar2"><i></i><i></i><i></i>&nbsp;exposa.xyz/#token</div><div class="in"><div class="m" style="font-size:11px">Contract address</div>
+          <div class="cabox"><span id="caFull">Announced at launch</span><button id="caCopy2" class="go" style="margin-left:auto" hidden>Copy</button></div>
+          <div class="tokstats"><div class="row"><span class="m">Chain</span><span>Robinhood Chain</span></div><div class="row"><span class="m">Bonding curve</span><span id="tCurve">–</span></div><div class="row"><span class="m">Burned so far</span><span id="tBurn">–</span></div><div class="row"><span class="m">In the dead address</span><span id="tDead">–</span></div></div></div></div></div>
+      <div class="steps4"><div><span>01</span><b>Copy</b>The CA above</div><div><span>02</span><b>Connect</b>Your wallet, on Robinhood Chain</div><div><span>03</span><b>Pick</b>An amount in dollars</div><div><span>04</span><b>Sign</b>One buy, tokens to you</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 · free (Vantyx pricing) -->
+<section class="sec rails" id="free">
+  <div class="wrap">
+    <div class="head reveal"><div><h2>The scan is free.<br>Always.</h2><p class="lead" style="margin-top:18px">Knowing whether your key is public should never sit behind a paywall. $EXPOSA is the project's token; the scanner works the same with or without it.</p></div><div style="justify-self:end"><div class="tgl" aria-hidden="true"><span>Read-only</span><span>No sign-in</span></div></div></div>
+    <div class="price reveal">
+      <div><h3>Scan</h3><div class="amt">$0 <small>forever</small></div><p class="desc">Any EVM or Bitcoin address.</p><ul><li>Robinhood Chain, Ethereum, Base, Arbitrum</li><li>Bitcoin, every address type</li><li>Dollar value behind the key</li><li>What to do next, in plain words</li><li>No wallet connection, no signature</li><li>The app on every system, plus the CLI</li></ul><a class="btn o" href="#install">Install app</a></div>
+      <div class="hot"><h3>$EXPOSA</h3><div class="amt">Pons <small>curve</small></div><p class="desc">The token of the scanner on Robinhood Chain.</p><ul><li>Buy from this page with your wallet</li><li>One CA, shown only here and on X</li><li>Dev burns verified on chain</li><li>Price set by the bonding curve, not by us</li><li>Not an investment promise</li></ul><button class="btn d" id="priceBuy">Buy $EXPOSA</button></div>
+      <div><h3>Share</h3><div class="amt">$0</div><p class="desc">Every result, ready for X.</p><ul><li>A card with the dollar value</li><li>A link that unfurls on X and Telegram</li><li>Copy-link for anywhere else</li><li>No address stored on our side</li></ul><a class="btn o" href="#scan">Scan &amp; share</a></div>
+    </div>
+    <p class="note">The scanner is free and stays free. $EXPOSA trades on Pons; its CA appears on this page at launch. Crypto is risky.</p>
+  </div>
+</section>
+
+<!-- 10 · outro -->
+<section class="outro rails">
+  <canvas id="outCv" aria-hidden="true"></canvas>
+  <span class="tearhint" aria-hidden="true">move to tear the sky</span><div class="wrap"><p>The chain remembers every signature. Move your savings to a key it has never seen, before Q-Day.</p><a class="btn l" href="#scan">Scan a wallet</a></div>
+</section>
+<footer><div class="wrap"><span>© 2026 EXPOSA · read-only, nothing stored per wallet</span><span><a href="#scan">Scanner</a> · <a href="#live">Live</a> · <a href="#install">App</a> · <a href="#check">Check it</a> · <a id="xLink" href="https://x.com/exposa" target="_blank" rel="noopener">X</a></span></div></footer>
+<div class="toast" id="toast"></div>
+
+<script src="/assets/heroeye.js?v=8"></script>
+<script src="/assets/dither.js?v=8"></script>
+<script src="/assets/buy.js?v=5"></script>
+<script src="/assets/app.js?v=7"></script>
+<script src="/assets/anim.js?v=7"></script>
+<script src="/assets/install.js?v=2"></script>
+<script src="/assets/herocards.js?v=5"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+[Unit]
+Description=EXPOSA engine (quantum exposure scanner, live key-reveal feed, studio)
+After=network.target
+
+[Service]
+WorkingDirectory=/opt/exposa-engine
+ExecStart=/usr/bin/node index.mjs
+Restart=always
+RestartSec=3
+MemoryMax=450M
+Environment=NODE_ENV=production
+
+[Install]
+WantedBy=multi-user.target

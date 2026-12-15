@@ -1,0 +1,12 @@
+{
+  "name": "exposa-engine",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "main": "index.mjs",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.10.0",
+    "@resvg/resvg-js": "^2.6.2",
+    "ethers": "^6.17.0"
+  }
+}

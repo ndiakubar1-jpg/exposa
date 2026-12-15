@@ -1,0 +1,16 @@
+# secrets and runtime data: never commit
+.env
+**/.env
+server/data/
+**/backups/
+# installs and builds
+node_modules/
+dist/
+# media kits and raw brand files (kept locally, too large for the repo)
+konten-x/
+X-PROFILE/
+profile/
+brand/old-orbit/
+brand/*.png
+brand/*.jpg
+publish-cli.ps1

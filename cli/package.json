@@ -1,0 +1,12 @@
+{
+  "name": "exposa-cli",
+  "version": "1.0.0",
+  "description": "Is this wallet exposed to a quantum computer? Read-only scan for any EVM or Bitcoin address, from your terminal.",
+  "type": "module",
+  "bin": { "exposa": "bin/exposa.mjs" },
+  "files": ["bin", "README.md"],
+  "engines": { "node": ">=18" },
+  "keywords": ["quantum", "post-quantum", "wallet", "security", "bitcoin", "ethereum", "robinhood-chain", "shor", "scanner"],
+  "homepage": "https://exposa.xyz",
+  "license": "MIT"
+}
