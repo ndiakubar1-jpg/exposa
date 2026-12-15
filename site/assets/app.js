@@ -38,7 +38,7 @@
       <div class="ract"><div><div class="lbl">What to do</div>${steps}</div><div class="btns"><a class="btn l" id="shareX" target="_blank" rel="noopener">Share result on X</a><button class="btn o" id="copyLink">Copy result link</button><button class="btn o" id="scanAnother">Scan another wallet</button></div></div>`
     $('result').classList.add('on')
     const txt = v.status === 'exposed' ? `My wallet has ${usd(v.atRiskUsd)} sitting behind a public key. Q-Day isn't here yet, but I checked.\n\nScan yours before it is:` : v.status === 'hidden' ? 'My wallet\'s key is still HIDDEN from quantum computers. Is yours?\n\nFree scan:' : 'Ran a quantum exposure scan on my wallet. Check yours:'
-    $('shareX').href = 'https://x.com/intent/tweet?text=' + encodeURIComponent(txt) + '&url=' + encodeURIComponent(share)
+    $('shareX').href = 'https://x.com/intent/tweet?text=' + encodeURIComponent(txt) + '&url=' + encodeURIComponent(share) + '&via=exposaxyz'
     $('copyLink').onclick = () => navigator.clipboard?.writeText(share).then(() => toast('Link copied'), () => toast(share))
     $('scanAnother').onclick = () => { $('scanIn').value = ''; $('scanIn').focus() }
   }

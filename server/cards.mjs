@@ -41,6 +41,6 @@ export function sharePage(addr, origin) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Quantum exposure scan · EXPOSA</title>
 <meta property="og:type" content="website"><meta property="og:site_name" content="EXPOSA"><meta property="og:title" content="Is this wallet exposed to a quantum computer?">
 <meta property="og:description" content="Scan any wallet free before Q-Day."><meta property="og:image" content="${img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${img}"><meta http-equiv="refresh" content="0;url=${esc(go)}"></head>
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@exposaxyz"><meta name="twitter:image" content="${img}"><meta http-equiv="refresh" content="0;url=${esc(go)}"></head>
 <body style="background:#5bc236;color:#120d0a;font-family:monospace"><p><a href="${esc(go)}" style="color:#120d0a">Continue to EXPOSA →</a></p></body></html>`
 }
