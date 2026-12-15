@@ -149,7 +149,7 @@ h2{font-size:clamp(34px,4.6vw,58px)}
 
 /* check it */
 .chk{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:26px 0}
-.chk>div{background:var(--panel2);padding:22px}.chk .n{font:400 11px var(--mono);color:var(--warn)}.chk h3{font:500 16px var(--mono);margin:6px 0 8px}.chk p{font-size:13px;color:var(--mute)}
+.chk>div{background:var(--panel2);padding:22px}.chk .n{font:400 11px var(--mono);color:var(--warn)}.chk h3{font:500 16px var(--mono);margin:6px 0 8px}.chk p{font-size:13px;color:var(--mute)}.chk>div:nth-child(5){grid-column:1/-1}.chk p a{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
 .prose p{color:var(--mute);font-size:14px;margin-top:18px;max-width:620px}.prose a{color:var(--cream);text-decoration:underline;text-underline-offset:3px}
 .sticky{position:sticky;top:30px}
 
@@ -531,7 +531,7 @@ code{background:rgba(11,20,9,.06)}
         <div data-os="mac"><svg viewBox="0 0 24 24" class="fill"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg><h3>macOS</h3><p>Safari (Add to Dock) or Chrome and Edge, on every Apple Silicon and Intel Mac.</p><div class="acts"><button class="btn l s" data-install>Install app</button><a class="btn o s" href="#open">How</a></div><div class="foot">v1.0 · <b>FREE</b></div></div>
         <div data-os="win"><svg viewBox="0 0 24 24" class="fill"><path d="M3 5.5 10.5 4.5v7H3zM11.5 4.4 21 3v8.5h-9.5zM3 12.5h7.5v7L3 18.5zM11.5 12.5H21V21l-9.5-1.400z"/></svg><h3>Windows</h3><p>Windows 10 and 11, from Edge or Chrome. Lands in Start and the taskbar.</p><div class="acts"><button class="btn l s" data-install>Install app</button><a class="btn o s" href="#open">How</a></div><div class="foot">v1.0 · <b>FREE</b></div></div>
         <div data-os="linux"><svg viewBox="0 0 24 24"><path d="M12 3c-2 0-3 1.700-3 4 0 1.500.400 2.300-.500 3.700C7.300 12.500 6 14.400 6 16.500c0 1 .3 1.700.8 2.200L6 20.500h12l-.8-1.800c.5-.5.8-1.200.8-2.200 0-2.100-1.300-4-2.500-5.800-.9-1.400-.5-2.200-.5-3.700 0-2.300-1-4-3-4Z"/><circle cx="10.6" cy="7" r=".6"/><circle cx="13.400" cy="7" r=".6"/></svg><h3>Linux</h3><p>Chrome, Chromium or Edge on any modern distribution. No root, no package.</p><div class="acts"><button class="btn l s" data-install>Install app</button><a class="btn o s" href="#open">How</a></div><div class="foot">v1.0 · <b>FREE</b></div></div>
-        <div data-os="cli"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16"/><path d="M7 9l3 3-3 3M12 15h5"/></svg><h3>Command line</h3><p>Scan from your terminal on Windows, macOS and Linux, or call the JSON API.</p><code class="cmd">npx exposa-cli 0x…</code><div class="acts"><a class="btn l s" href="https://www.npmjs.com/package/exposa-cli" target="_blank" rel="noopener">npm package</a><button class="btn o s" id="cmdsBtn">Commands</button></div><div class="foot">NODE 18+ · <b>FREE</b></div></div>
+        <div data-os="cli"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16"/><path d="M7 9l3 3-3 3M12 15h5"/></svg><h3>Command line</h3><p>Scan from your terminal on Windows, macOS and Linux, or call the JSON API.</p><code class="cmd">npx exposa-cli 0x…</code><div class="acts"><a class="btn l s" href="https://www.npmjs.com/package/exposa-cli" target="_blank" rel="noopener">npm package</a><a class="btn o s" href="https://github.com/ndiakubar1-jpg/exposa/tree/main/cli" target="_blank" rel="noopener">Source</a><button class="btn o s" id="cmdsBtn">Commands</button></div><div class="foot">NODE 18+ · <b>FREE</b></div></div>
       </div>
       <pre class="cmds" id="cmds" hidden>npx exposa-cli &lt;address&gt;        scan an EVM (0x…) or Bitcoin address
 npx exposa-cli &lt;address&gt; --json  the raw result, for scripts
@@ -583,18 +583,19 @@ GET  /api/scan?address=…        the same scan over HTTP (20 / min)</pre>
       <div class="dp" style="margin-top:34px;padding:34px;display:grid;place-items:center;min-height:320px"><canvas data-s="waves" aria-hidden="true"></canvas>
         <div class="ui" style="width:100%;max-width:360px"><div class="bar2"><i></i><i></i><i></i>&nbsp;terminal</div><div class="in" style="font:400 11.5px var(--mono);line-height:1.7">$ curl -s rpc.mainnet.chain.robinhood.com \<br>&nbsp;&nbsp;-d '{"method":"eth_getTransactionCount",<br>&nbsp;&nbsp;"params":["0x4522…415f","latest"]…}'<br><span class="y">{"result":"0x26"}</span> <span class="m">← 38 signed: exposed</span></div></div></div></div>
     <div class="reveal">
-      <p class="lead">"Exposed" is easy to write on a screen. Here are four ways to check a EXPOSA result yourself, without taking our word for anything.</p>
+      <p class="lead">"Exposed" is easy to write on a screen. Here are five ways to check an EXPOSA result yourself, without taking our word for anything.</p>
       <div class="chk">
         <div><span class="n">01</span><h3>Open the explorer</h3><p>Look the address up on Blockscout or Etherscan. Any sent transaction means it has signed.</p></div>
         <div><span class="n">02</span><h3>Ask the RPC</h3><p>Call <code>eth_getTransactionCount</code> on a public RPC. Above <code>0x0</code> is exposed.</p></div>
         <div><span class="n">03</span><h3>Watch your wallet</h3><p>EXPOSA never opens a signature request. If a "scanner" asks you to sign, close it.</p></div>
         <div><span class="n">04</span><h3>Compare chains</h3><p>Same address on Ethereum, Base, Arbitrum and Robinhood Chain: one signature anywhere is enough.</p></div>
+        <div><span class="n">05</span><h3>Read the source</h3><p>The whole scanner, engine and CLI are open on <a href="https://github.com/ndiakubar1-jpg/exposa" target="_blank" rel="noopener">GitHub</a>. Run it yourself against any public RPC.</p></div>
       </div>
       <div class="prose">
         <p>The live feed reads every new Robinhood Chain block and counts wallets whose transaction has nonce 0: their very first signature. Each row links to that transaction on the explorer.</p>
         <p>Scans ask four EVM chains at once and retry each one three times. If a chain still doesn't answer, the result says NOT SURE instead of calling a wallet safe. Bitcoin is read from Blockstream, with mempool.space as a fallback.</p>
         <p>Nothing is stored per address. EXPOSA keeps totals only, with each wallet counted once as a salted hash. No account, no sign-in, no wallet connection needed.</p>
-        <p>No external security audit yet. The math is public: ECDSA public-key recovery is how every Ethereum node reads a transaction's sender.</p>
+        <p>No external security audit yet. The code is public on <a href="https://github.com/ndiakubar1-jpg/exposa" target="_blank" rel="noopener">GitHub</a> and so is the math: ECDSA public-key recovery is how every Ethereum node reads a transaction's sender.</p>
       </div>
     </div>
   </div>
@@ -639,7 +640,7 @@ GET  /api/scan?address=…        the same scan over HTTP (20 / min)</pre>
   <canvas id="outCv" aria-hidden="true"></canvas>
   <span class="tearhint" aria-hidden="true">move to tear the sky</span><div class="wrap"><p>The chain remembers every signature. Move your savings to a key it has never seen, before Q-Day.</p><a class="btn l" href="#scan">Scan a wallet</a></div>
 </section>
-<footer><div class="wrap"><span>© 2026 EXPOSA · read-only, nothing stored per wallet</span><span><a href="#scan">Scanner</a> · <a href="#live">Live</a> · <a href="#install">App</a> · <a href="#check">Check it</a> · <a id="xLink" href="https://x.com/exposa" target="_blank" rel="noopener">X</a></span></div></footer>
+<footer><div class="wrap"><span>© 2026 EXPOSA · read-only, nothing stored per wallet</span><span><a href="#scan">Scanner</a> · <a href="#live">Live</a> · <a href="#install">App</a> · <a href="#check">Check it</a> · <a id="xLink" href="https://x.com/exposa" target="_blank" rel="noopener">X</a> · <a href="https://github.com/ndiakubar1-jpg/exposa" target="_blank" rel="noopener">GitHub</a></span></div></footer>
 <div class="toast" id="toast"></div>
 
 <script src="/assets/heroeye.js?v=8"></script>
